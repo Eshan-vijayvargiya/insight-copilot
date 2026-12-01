@@ -140,3 +140,58 @@ def test_csv_download_has_the_result_rows(browser, site):
     csv = Path(d.value.path()).read_text(encoding="utf-8-sig")
     assert csv.splitlines()[0] == "neighbourhood,listings,avg_price_thb_under_50k" and "Vadhana,4135,2900.4" in csv
     page.close()
+
+
+# ---------- look and feel (written before the 3D / glass / button work) ----------
+class SleepyAPI(FakeAPI):
+    """The free server is asleep for the first few health checks, then wakes up."""
+
+    def __init__(self, naps):
+        super().__init__()
+        self.naps = naps
+
+    def __call__(self, route):
+        if route.request.url.endswith("/api/health") and self.naps > 0:
+            self.naps -= 1
+            return route.abort()
+        return super().__call__(route)
+
+
+def test_no_photo_names_or_credits_on_the_page(browser, site):
+    page = open_page(browser, site, FakeAPI())
+    text = page.inner_text("body")
+    assert "Photo" not in text and "Unsplash" not in text
+    page.close()
+
+
+def test_cards_tilt_in_3d_under_the_pointer(browser, site):
+    page = open_page(browser, site, FakeAPI())
+    card = page.locator(".console")
+    box = card.bounding_box()
+    page.mouse.move(box["x"] + box["width"] * 0.85, box["y"] + 40)
+    page.wait_for_timeout(250)
+    assert "matrix3d" in page.evaluate("getComputedStyle(document.querySelector('.console')).transform")
+    page.close()
+
+
+def test_buttons_ripple_when_pressed(browser, site):
+    page = open_page(browser, site, FakeAPI())
+    page.click("#ask-btn")
+    assert page.locator("#ask-btn .ripple").count() >= 1
+    page.close()
+
+
+def test_sections_and_steps_are_glass(browser, site):
+    page = open_page(browser, site, FakeAPI())
+    blur = page.evaluate("getComputedStyle(document.querySelector('.step')).backdropFilter")
+    assert "blur" in blur
+    page.close()
+
+
+def test_status_waits_for_a_sleeping_server_then_turns_online(browser, site):
+    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    page.route("**/*", SleepyAPI(naps=3))
+    page.add_init_script("window.COPILOT_RETRY_MS = 60")
+    page.goto(f"{site}/index.html?api={site}")
+    page.wait_for_function("document.getElementById('status').textContent.includes('online')", timeout=5000)
+    page.close()

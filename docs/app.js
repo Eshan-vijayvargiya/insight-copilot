@@ -17,7 +17,7 @@ function paint() {
   const y = scrollY, vh = innerHeight;
   layers.forEach(el => {
     const d = Number(el.dataset.depth);
-    el.style.transform = `translate3d(${(mx * d * -30).toFixed(1)}px, ${(y * d + my * d * -20).toFixed(1)}px, 0)`;
+    el.style.transform = `translate3d(${(mx * d * -30).toFixed(1)}px, ${(y * d + my * d * -20).toFixed(1)}px, 0) var(--turn, rotate(0deg))`;
   });
   bands.forEach(img => {
     const r = img.parentElement.getBoundingClientRect();
@@ -41,19 +41,63 @@ const stepObserver = new IntersectionObserver(entries => entries.forEach(e => {
 }), { rootMargin: "-45% 0px -45% 0px" });
 steps.forEach(s => stepObserver.observe(s));
 
+
+// ---------- 3D: cards lean toward the pointer, with a glare that follows it ----------
+function tilt(el) {
+  const max = Number(el.dataset.tilt || 8);
+  el.addEventListener("pointermove", e => {
+    const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+    el.classList.add("tilting");
+    el.style.setProperty("--gx", `${(px * 100).toFixed(1)}%`); el.style.setProperty("--gy", `${(py * 100).toFixed(1)}%`);
+    const turn = `perspective(1000px) rotateX(${((.5 - py) * max).toFixed(2)}deg) rotateY(${((px - .5) * max).toFixed(2)}deg)`;
+    if (el.dataset.depth) el.style.setProperty("--turn", turn); else el.style.transform = turn;
+  });
+  el.addEventListener("pointerleave", () => { el.classList.remove("tilting"); el.style.transform = ""; el.style.removeProperty("--turn"); });
+}
+
+// ---------- buttons: a ripple where you press, and a slight pull toward the pointer ----------
+document.addEventListener("pointerdown", e => {
+  const b = e.target.closest(".btn, .chips button");
+  if (!b) return;
+  const r = b.getBoundingClientRect(), dot = document.createElement("span");
+  dot.className = "ripple"; dot.style.left = `${e.clientX - r.left}px`; dot.style.top = `${e.clientY - r.top}px`;
+  b.appendChild(dot); setTimeout(() => dot.remove(), 700);
+});
+function magnet(b) {
+  b.addEventListener("pointermove", e => {
+    const r = b.getBoundingClientRect();
+    b.style.translate = `${((e.clientX - r.left - r.width / 2) * .18).toFixed(1)}px ${((e.clientY - r.top - r.height / 2) * .25).toFixed(1)}px`;
+  });
+  b.addEventListener("pointerleave", () => { b.style.translate = ""; });
+}
+
+// ---------- 3D: panels swing up into place as they scroll into view ----------
+const revealer = new IntersectionObserver(entries => entries.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add("in"); revealer.unobserve(e.target); }
+}), { rootMargin: "0px 0px -8% 0px" });
+function decorate(root = document) {
+  root.querySelectorAll(".reveal:not(.in)").forEach(el => reduce ? el.classList.add("in") : revealer.observe(el));
+  if (!reduce && matchMedia("(hover: hover)").matches) {
+    root.querySelectorAll(".tilt:not([data-fx])").forEach(el => { el.dataset.fx = 1; tilt(el); });
+    root.querySelectorAll(".btn:not([data-fx])").forEach(el => { el.dataset.fx = 1; magnet(el); });
+  }
+}
+decorate();
+
 // ---------- API ----------
 async function get(path) { const r = await fetch(API + path, { cache: "no-store" }); if (!r.ok) throw new Error(r.status); return r.json(); }
 
+// The free server sleeps when idle and takes up to a minute to wake, so keep checking until it answers.
 async function health(tries = 0) {
-  const s = $("#status");
+  const s = $("#status"), wait = window.COPILOT_RETRY_MS || 5000;
   try {
     const h = await get("/api/health");
     s.textContent = h.ai ? "Agents online" : "AI key missing";
     s.className = "status " + (h.ai ? "on" : "off");
   } catch {
-    s.textContent = tries < 8 ? "Waking the server (free plan, up to a minute)" : "Server offline, retrying";
-    s.className = "status" + (tries < 8 ? "" : " off");
-    setTimeout(() => health(tries + 1), tries < 8 ? 8000 : 20000);
+    s.textContent = tries < 18 ? "Waking the server, about a minute" : "Server is slow to wake, still trying";
+    s.className = "status";
+    setTimeout(() => health(tries + 1), tries < 18 ? wait : wait * 3);
   }
 }
 
@@ -161,9 +205,10 @@ async function loadExamples() {
 async function loadSchema() {
   try {
     const s = await get("/api/schema");
-    $("#tables").innerHTML = Object.entries(s).map(([t, info]) => `<article class="table-card">
+    $("#tables").innerHTML = Object.entries(s).map(([t, info]) => `<article class="table-card glass tilt reveal" data-tilt="6">
       <h3>${esc(t)} <small>${info.rows.toLocaleString("en-US")} rows</small></h3>
       <p>${esc(info.about)}</p><div class="cols">${info.columns.map(c => `<code>${esc(c)}</code>`).join("")}</div></article>`).join("");
+    decorate($("#tables"));
   } catch { setTimeout(loadSchema, 8000); }
 }
 health(); loadExamples(); loadSchema();

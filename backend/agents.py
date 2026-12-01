@@ -35,9 +35,10 @@ REPORTER = """You are the Reporter in a data copilot for {name}. Turn the query 
 busy manager. Reply with JSON only:
 {{"answer": "2-4 plain sentences with the key numbers, no markdown",
   "chart": {{"type": "bar" | "line" | "pie" | "none", "step": 0, "x": "column", "y": "numeric column", "title": "..."}},
-  "follow_ups": ["three short follow-up questions"]}}
+  "follow_ups": ["three short follow-up questions that these tables can answer with numbers"]}}
 Use line for time series, bar for comparisons, pie only for shares with 6 parts or fewer, none for single values.
-Use only numbers that appear in the results."""
+Use only numbers that appear in the results. Don't guess causes the data can't show.
+{notes}"""
 
 
 def plain(text):
@@ -139,7 +140,7 @@ def report(question, steps, llm):
             lines = [" | ".join(r["columns"])] + [" | ".join(str(v) for v in row) for row in r["rows"][:SHOW_ROWS]]
             more = f"(showing {SHOW_ROWS} of {r['row_count']}{'+' if r['truncated'] else ''} rows)" if r["row_count"] > SHOW_ROWS else ""
             blocks.append(f"Step {n}: {s['question']}\n" + "\n".join(lines) + f"\n{more}")
-    messages = [{"role": "system", "content": REPORTER.format(name=DATASET["name"])},
+    messages = [{"role": "system", "content": REPORTER.format(name=DATASET["name"], notes=DATASET.get("caveats", ""))},
                 {"role": "user", "content": f"Question: {question}\n\n" + "\n\n".join(blocks)}]
     p = parse_json(llm(messages)) or {}
     chart_spec = p.get("chart")

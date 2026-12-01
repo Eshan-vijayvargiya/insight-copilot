@@ -37,5 +37,9 @@ EXAMPLES = [
 ]
 
 
+CAVEATS = ("The snapshot was taken on 25 Sep 2026, so 2026 is a partial year (about 9 months): say so when "
+           "comparing 2026 with full years. Prices are nightly, in Thai baht (THB).")
+
+
 def install():
-    agents.DATASET.update({"name": NAME, "notes": NOTES, "describe": DESCRIBE})
+    agents.DATASET.update({"name": NAME, "notes": NOTES + "\n- " + CAVEATS, "describe": DESCRIBE, "caveats": CAVEATS})

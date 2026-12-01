@@ -4,7 +4,8 @@ services:
     runtime: python
     plan: free
     rootDir: backend
-    buildCommand: pip install -r requirements.txt
+    # unpack the database once at build time, so a sleeping server wakes faster
+    buildCommand: pip install -r requirements.txt && python -c "from pathlib import Path; import runner; runner.ensure_db(Path('../data/bangkok.db'))"
     startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
     envVars:

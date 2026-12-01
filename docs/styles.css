@@ -12,7 +12,7 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; color: var(--paper); background: var(--night); font: 400 16.5px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
+body { margin: 0; color: var(--paper); background: transparent; font: 400 16.5px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
 h1, h2, h3 { font-family: var(--display); line-height: 1.05; letter-spacing: -.02em; margin: 0; }
 a { color: var(--gold); }
 img { display: block; max-width: 100%; }
@@ -82,9 +82,6 @@ img { display: block; max-width: 100%; }
 .float b { font: 800 32px/1 var(--display); color: var(--paper); }
 .float span { font-size: 13.5px; color: var(--muted); }
 .f1 { right: 12%; top: 26%; } .f2 { right: 22%; top: 58%; } .f3 { right: 5%; top: 66%; }
-.credit { position: absolute; z-index: 4; right: var(--edge); bottom: 16px; font-size: 11.5px; color: rgba(243, 241, 255, .75);
-  text-decoration: none; padding: 4px 9px; border-radius: 999px; background: rgba(9, 10, 28, .45); }
-.credit:hover { color: #fff; text-decoration: underline; }
 
 /* 2. the copilot */
 .ask { position: relative; padding: 70px var(--edge) 110px; }
@@ -149,7 +146,6 @@ td.n { text-align: right; font-variant-numeric: tabular-nums; }
 .how-photo { position: sticky; top: 110px; margin: 0; height: min(76vh, 640px); border-radius: 28px; overflow: hidden; box-shadow: 0 50px 100px -50px #000; }
 .how-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.08); transition: opacity .8s var(--ease), transform 1.6s var(--ease); }
 .how-photo img.active { opacity: 1; transform: scale(1); }
-.how-photo figcaption { position: absolute; left: 14px; bottom: 12px; font-size: 11.5px; color: rgba(243, 241, 255, .8); padding: 4px 9px; border-radius: 999px; background: rgba(9, 10, 28, .5); }
 .how-steps h2 { margin-bottom: 30px; }
 .step { min-height: 62vh; padding: 26px 0; opacity: .35; transition: opacity .6s; }
 .step.active { opacity: 1; }
@@ -161,7 +157,7 @@ td.n { text-align: right; font-variant-numeric: tabular-nums; }
 .data { position: relative; overflow: hidden; padding: 120px var(--edge) 110px; }
 .band { position: absolute; inset: -15% 0; z-index: 0; }
 .band img { width: 100%; height: 100%; object-fit: cover; filter: saturate(1.1) brightness(.45); }
-.data::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, var(--night), rgba(9, 10, 28, .55) 30%, rgba(9, 10, 28, .7) 70%, var(--night)); }
+.data::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, transparent, rgba(9, 10, 28, .6) 25%, rgba(9, 10, 28, .72) 75%, transparent); }
 .data-inner { position: relative; z-index: 2; }
 .tables { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); margin-top: 26px; }
 .table-card { padding: 20px; border-radius: 20px; background: linear-gradient(160deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, .03));
@@ -188,4 +184,92 @@ footer p { margin: 4px 0; max-width: 90ch; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .layer, .band img { transform: none !important; }
+}
+
+/* ================= depth, glass and button effects ================= */
+html { background: var(--night); }
+/* one blurred Bangkok photo + slow colour orbs behind the whole page, so every glass panel has something to frost */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background: linear-gradient(180deg, rgba(9, 10, 28, .55), rgba(9, 10, 28, .85)),
+    url("https://images.unsplash.com/photo-1613672803979-a6edfc5a179b?auto=format&fit=crop&w=1600&q=55") center / cover; }
+.backdrop::after { content: ""; position: absolute; inset: 0; -webkit-backdrop-filter: blur(60px) saturate(140%); backdrop-filter: blur(60px) saturate(140%); }
+.orb { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(90px); opacity: .42; z-index: 1; animation: drift 26s ease-in-out infinite alternate; }
+.o1 { background: var(--gold); left: -14vmax; top: 30%; }
+.o2 { background: var(--lotus); right: -16vmax; top: 60%; animation-delay: -9s; }
+.o3 { background: #4b5bff; left: 30%; top: 110%; animation-delay: -17s; }
+@keyframes drift { to { transform: translate3d(14vmax, -40vh, 0) scale(1.2); } }
+.hero, .data { background: transparent; }
+.ask, .how { position: relative; }
+
+/* glass on every panel */
+.glass, .step, .table-card, .node, .sql-box, .table-box, .float, .kicker {
+  -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); }
+.step { padding: 28px 30px; margin-bottom: 24vh; min-height: 0; border-radius: 26px; opacity: .5;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .03) 60%);
+  box-shadow: inset 0 0 0 1px var(--faint), inset 0 1px 0 rgba(255, 255, 255, .18), 0 40px 80px -40px #000; }
+.step.active { opacity: 1; box-shadow: inset 0 0 0 1px rgba(240, 180, 76, .45), inset 0 1px 0 rgba(255, 255, 255, .2), 0 40px 90px -40px rgba(240, 180, 76, .45); }
+.how-steps h2 { margin-bottom: 18vh; }
+.glass-foot { margin: 0 var(--edge) 28px; border: 0; border-radius: 22px; padding: 26px 28px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .02));
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 0 0 1px var(--faint); }
+.glass::before, .step::before, .table-card::before {        /* light catching the top edge */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(140deg, rgba(255, 255, 255, .45), rgba(255, 255, 255, .04) 40%, rgba(240, 180, 76, .35));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.step, .table-card { position: relative; }
+
+/* 3D: cards tilt toward the pointer (app.js sets the transform), with a moving glare */
+.tilt { transform-style: preserve-3d; transition: transform .5s var(--ease), box-shadow .5s var(--ease); --gx: 50%; --gy: 50%; }
+.tilt.tilting { transition: transform .08s linear, box-shadow .3s; }
+.tilt::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(500px circle at var(--gx) var(--gy), rgba(255, 255, 255, .14), transparent 45%); }
+.tilt.tilting::after { opacity: 1; }
+.console.tilt, .node.tilt, .step.tilt { position: relative; }
+.node.active { transform: perspective(900px) translateZ(30px); }
+
+/* 3D: sections swing up into place as they scroll into view */
+.reveal { opacity: 0; transform: perspective(1400px) rotateX(16deg) translate3d(0, 60px, -80px); transform-origin: 50% 100%;
+  transition: opacity 1s var(--ease), transform 1.1s var(--ease); }
+.reveal.in { opacity: 1; transform: none; }
+.step.reveal.in { opacity: .5; } .step.reveal.in.active { opacity: 1; }
+
+/* 3D: extruded headline and floating stat cards that bob in space */
+.hero h1 { color: #fbf9ff; text-shadow: 0 1px 0 #d9d3ff, 0 2px 0 #c3bbf6, 0 3px 0 #aba1e9, 0 4px 0 #9286da, 0 5px 0 #786bc8,
+  0 6px 0 #5f52b3, 0 8px 2px rgba(0, 0, 0, .35), 0 14px 26px rgba(0, 0, 0, .55), 0 0 60px rgba(240, 180, 76, .12); }
+.float { transform-style: preserve-3d; }
+.float b, .float span { transform: translateZ(34px); display: block; }
+.f1 { animation: bob 7s ease-in-out infinite; } .f2 { animation: bob 9s ease-in-out -3s infinite; } .f3 { animation: bob 8s ease-in-out -5s infinite; }
+@keyframes bob { 50% { translate: 0 -14px; rotate: 1.5deg; } }
+.how-photo.tilt { transform-style: preserve-3d; }
+
+/* ---------- buttons with effects ---------- */
+@property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.btn.primary {
+  border: 2px solid transparent;
+  background: linear-gradient(135deg, #ffe09a, var(--gold) 45%, var(--gold-deep)) padding-box,
+              conic-gradient(from var(--spin), #fff3c4, var(--lotus), var(--jade), #fff3c4) border-box;
+  box-shadow: 0 6px 0 #9c5a0b, 0 16px 30px -10px rgba(240, 180, 76, .85), inset 0 1px 0 rgba(255, 255, 255, .6);
+  animation: spin 4s linear infinite; }
+@keyframes spin { to { --spin: 360deg; } }
+.btn.primary:hover { --y: -3px; box-shadow: 0 9px 0 #9c5a0b, 0 22px 40px -10px rgba(240, 180, 76, 1), 0 0 34px -6px rgba(255, 92, 138, .7), inset 0 1px 0 rgba(255, 255, 255, .6); }
+.btn.primary:active { transform: translateY(5px) scale(.99); box-shadow: 0 1px 0 #9c5a0b, 0 6px 16px -8px rgba(240, 180, 76, .9), inset 0 2px 6px rgba(0, 0, 0, .25); }
+.btn.ghost, .chips button { position: relative; overflow: hidden; border: 1px solid transparent;
+  background: linear-gradient(rgba(20, 22, 50, .7), rgba(20, 22, 50, .7)) padding-box,
+              linear-gradient(135deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, .05) 50%, rgba(240, 180, 76, .45)) border-box;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 4px 0 rgba(0, 0, 0, .35); transition: transform .25s var(--ease), box-shadow .25s; }
+.chips button:hover, .btn.ghost:hover { transform: translateY(-3px); background: linear-gradient(rgba(60, 46, 30, .75), rgba(60, 46, 30, .75)) padding-box,
+  conic-gradient(from var(--spin), var(--gold), var(--lotus), var(--jade), var(--gold)) border-box; animation: spin 3s linear infinite;
+  box-shadow: 0 7px 0 rgba(0, 0, 0, .35), 0 0 24px -6px rgba(240, 180, 76, .8); }
+.chips button:active, .btn.ghost:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, .35); }
+.ripple { position: absolute; z-index: 2; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; pointer-events: none;
+  background: rgba(255, 255, 255, .65); animation: ripple .65s ease-out forwards; }
+@keyframes ripple { to { transform: scale(26); opacity: 0; } }
+
+@media (max-width: 900px) {
+  .step { margin-bottom: 20px; opacity: 1; }
+  .how-steps h2 { margin-bottom: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; }
+  .btn.primary, .orb, .f1, .f2, .f3 { animation: none; }
 }

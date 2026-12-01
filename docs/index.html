@@ -10,11 +10,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="https://images.unsplash.com/photo-1582535200497-8d831d74d18b?auto=format&fit=crop&w=2000&q=70">
-<link rel="stylesheet" href="styles.css?v=1">
-<script src="config.js?v=1"></script>
+<link rel="stylesheet" href="styles.css?v=2">
+<script src="config.js?v=2"></script>
 </head>
 <body>
 <a class="skip" href="#ask">Skip to the copilot</a>
+<div class="backdrop" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
 <header class="topbar">
   <a class="mark" href="./"><span class="mark-dot" aria-hidden="true"></span>Insight Copilot</a>
   <nav><a href="#ask">Ask</a><a href="#how">How it works</a><a href="#data">The data</a></nav>
@@ -29,15 +30,14 @@
   </div>
   <div class="shade" aria-hidden="true"></div>
   <div class="hero-inner layer" data-depth="0.12">
-    <p class="kicker">Real data from Inside Airbnb: Bangkok, September 2026</p>
+    <p class="kicker glass-pill">Real data from Inside Airbnb: Bangkok, September 2026</p>
     <h1 id="hero-title">Ask Bangkok's Airbnb market anything.</h1>
     <p class="lede">Type a business question. Three AI agents plan it, write and check the SQL, and explain the numbers with a chart. You see every step, including the query.</p>
     <a class="btn primary" href="#ask"><span>Ask a question</span></a>
   </div>
-  <div class="float f1 layer" data-depth="-0.25" aria-hidden="true"><b>28,663</b><span>listings</span></div>
-  <div class="float f2 layer" data-depth="-0.45" aria-hidden="true"><b>582,502</b><span>guest reviews</span></div>
-  <div class="float f3 layer" data-depth="-0.15" aria-hidden="true"><b>50</b><span>districts</span></div>
-  <a class="credit" href="https://unsplash.com/photos/city-skyline-during-night-time-woJBuMUIDkg" target="_blank" rel="noopener">Photo: Vitalijs Barilo, Unsplash</a>
+  <div class="float f1 layer tilt" data-tilt="14" data-depth="-0.25" aria-hidden="true"><b>28,663</b><span>listings</span></div>
+  <div class="float f2 layer tilt" data-tilt="14" data-depth="-0.45" aria-hidden="true"><b>582,502</b><span>guest reviews</span></div>
+  <div class="float f3 layer tilt" data-tilt="14" data-depth="-0.15" aria-hidden="true"><b>50</b><span>districts</span></div>
 </section>
 
 <!-- 2. The copilot -->
@@ -46,7 +46,7 @@
     <h2 id="ask-title">Ask the data</h2>
     <p>Plain English works. Try an example or write your own.</p>
   </div>
-  <div class="console glass">
+  <div class="console glass tilt reveal" data-tilt="4">
     <form id="ask-form" class="ask-box">
       <label class="sr" for="q">Your question</label>
       <input id="q" autocomplete="off" maxlength="400" placeholder="e.g. Which districts earn the most per listing?">
@@ -55,9 +55,9 @@
     <div id="examples" class="chips" aria-label="Example questions"></div>
 
     <ol id="pipeline" class="pipeline" aria-label="Agent progress">
-      <li class="node" data-agent="Planner"><b>Planner</b><span>Understands the question and picks the tables</span></li>
-      <li class="node" data-agent="SQL Analyst"><b>SQL Analyst</b><span>Writes read-only SQL and fixes its own errors</span></li>
-      <li class="node" data-agent="Reporter"><b>Reporter</b><span>Explains the result and chooses a chart</span></li>
+      <li class="node tilt" data-agent="Planner"><b>Planner</b><span>Understands the question and picks the tables</span></li>
+      <li class="node tilt" data-agent="SQL Analyst"><b>SQL Analyst</b><span>Writes read-only SQL and fixes its own errors</span></li>
+      <li class="node tilt" data-agent="Reporter"><b>Reporter</b><span>Explains the result and chooses a chart</span></li>
     </ol>
 
     <div id="answer" class="answer" aria-live="polite">
@@ -79,27 +79,26 @@
 <!-- 3. How it works: the photo stays while the steps scroll past -->
 <section id="how" class="how" aria-labelledby="how-title">
   <div class="how-sticky">
-    <figure class="how-photo">
+    <figure class="how-photo tilt" data-tilt="5">
       <img class="active" data-step="0" src="https://images.unsplash.com/photo-1613672803979-a6edfc5a179b?auto=format&fit=crop&w=1200&q=70" alt="Wat Arun on the Chao Phraya river, Bangkok" loading="lazy">
       <img data-step="1" src="https://images.unsplash.com/photo-1543676774-064b3f7c5ad7?auto=format&fit=crop&w=1200&q=70" alt="Bangkok's streets at night from above" loading="lazy">
       <img data-step="2" src="https://images.unsplash.com/photo-1786801769576-901fc70445d9?auto=format&fit=crop&w=1200&q=70" alt="A rooftop pool above the city skyline" loading="lazy">
-      <figcaption id="how-credit">Photos: Anantachai Saothong, Florian Wehde, Sohan Rayguru (Unsplash)</figcaption>
     </figure>
   </div>
   <div class="how-steps">
     <h2 id="how-title">How it answers</h2>
-    <article class="step" data-step="0">
+    <article class="step glass tilt reveal" data-step="0">
       <span class="step-n">1</span>
       <h3>The Planner reads the question</h3>
       <p>It decides whether this is a data question, which of the six tables it needs, and splits a two-part question into separate steps. Questions about anything else get a polite redirect instead of made-up numbers.</p>
     </article>
-    <article class="step" data-step="1">
+    <article class="step glass tilt reveal" data-step="1">
       <span class="step-n">2</span>
       <h3>The SQL Analyst writes and checks the query</h3>
       <p>It only sees the tables the Planner chose, writes one SQLite query, and runs it. If the database returns an error, it reads the error and fixes its own SQL, up to three tries.</p>
       <p>The AI can only read. A guard refuses anything but a single SELECT, and the database file is opened read-only, so even a bad query can't change a row.</p>
     </article>
-    <article class="step" data-step="2">
+    <article class="step glass tilt reveal" data-step="2">
       <span class="step-n">3</span>
       <h3>The Reporter explains it</h3>
       <p>It turns the rows into a few plain sentences using only numbers from the result, picks a bar, line or donut chart that fits, and suggests follow-up questions. You can open the SQL and download the rows to check it yourself.</p>
@@ -117,15 +116,14 @@
     <p class="lede">Inside Airbnb's public snapshot of Bangkok, 22 September 2026, cleaned into six tables. Prices are nightly, in Thai baht.</p>
     <div id="tables" class="tables"></div>
   </div>
-  <a class="credit" href="https://unsplash.com/photos/two-auto-rickshaw-on-the-street--y3sidWvDxg" target="_blank" rel="noopener">Photo: Florian Wehde, Unsplash</a>
 </section>
 </main>
 
-<footer>
+<footer class="glass-foot">
   <p>Insight Copilot is a portfolio project by Eshan Vijayvargiya. Data: <a href="https://insideairbnb.com/get-the-data/" target="_blank" rel="noopener">Inside Airbnb</a>, Bangkok, 22 September 2026, under CC BY 4.0. Not affiliated with Airbnb.</p>
-  <p>Built with FastAPI, SQLite, Groq (gpt-oss-20b) and plain JavaScript. Photos from Unsplash.</p>
+  <p>Built with FastAPI, SQLite, Groq (gpt-oss-20b) and plain JavaScript.</p>
 </footer>
 
-<script type="module" src="app.js?v=1"></script>
+<script type="module" src="app.js?v=2"></script>
 </body>
 </html>

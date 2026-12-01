@@ -94,3 +94,11 @@ def test_ask_answers_chat_questions_without_running_sql(tiny_db):
     llm = ScriptedLLM({"kind": "off_topic", "reply": "I can only answer questions about this dataset."})
     out = agents.ask("What's the weather?", tiny_db, llm)
     assert out["steps"] == [] and out["answer"].startswith("I can only") and len(llm.seen) == 1
+
+
+def test_reporter_is_told_the_data_caveats(monkeypatch):
+    monkeypatch.setitem(agents.DATASET, "caveats", "2026 is a partial year.")
+    llm = ScriptedLLM({"answer": "ok"})
+    agents.report("Reviews per year?", [{"question": "q", "ok": True, "result": RESULT}], llm)
+    system = llm.seen[0]["messages"][0]["content"]
+    assert "2026 is a partial year." in system and "can answer with numbers" in system
