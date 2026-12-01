@@ -84,6 +84,13 @@ function decorate(root = document) {
 }
 decorate();
 
+// ---------- the photo behind the glass follows the section in view ----------
+const shots = [...document.querySelectorAll(".backdrop img")];
+const sectionWatch = new IntersectionObserver(entries => entries.forEach(e => {
+  if (e.isIntersecting) shots.forEach(img => img.classList.toggle("on", img.dataset.for === e.target.id));
+}), { rootMargin: "-45% 0px -45% 0px" });
+["ask", "how", "data"].forEach(id => document.getElementById(id) && sectionWatch.observe(document.getElementById(id)));
+
 // ---------- API ----------
 async function get(path) { const r = await fetch(API + path, { cache: "no-store" }); if (!r.ok) throw new Error(r.status); return r.json(); }
 
@@ -158,8 +165,11 @@ async function ask(question) {
   showSQL([]); showTable(null);
   pipeline("running");
   try {
-    const r = await fetch(API + "/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, history }) });
+    const send = () => fetch(API + "/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question, history }) }).catch(() => null);
+    let r = await send();
+    if (!r || r.status === 502) { await new Promise(ok => setTimeout(ok, 1200)); r = await send(); }   // one quiet retry for a hiccup
+    if (!r) throw new Error("Couldn't reach the server. Check your connection and try again.");
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : `Something went wrong (${r.status}). Please try again.`);
     pipeline("done", j.trace || []);

@@ -52,10 +52,10 @@ def test_all_busy_gives_a_friendly_wait(groq):
 
 
 def test_other_errors_hide_account_details(groq):
-    groq["queue"] = [FakeResponse(500)]
+    groq["queue"] = [FakeResponse(500) for _ in range(4)]           # two tries on each model, then give up
     with pytest.raises(RuntimeError) as e:
         llm.chat([], "k")
-    assert "500" in str(e.value) and "org_" not in str(e.value)
+    assert "500" in e.value.code and "org_" not in str(e.value)
 
 
 @pytest.mark.parametrize("text, expected", [
@@ -66,3 +66,50 @@ def test_other_errors_hide_account_details(groq):
 ])
 def test_json_is_read_even_when_wrapped(text, expected):
     assert llm.parse_json(text) == expected
+
+
+# ---------- written after the live site showed "The AI service didn't answer" ----------
+class ErrorResponse(FakeResponse):
+    def __init__(self, status):
+        super().__init__(status)
+        self.text = '{"error": {"code": "tool_use_failed", "message": "model called a tool, org_123"}}'
+
+    def json(self):
+        return {"error": {"code": "tool_use_failed", "message": "model called a tool, org_123"}}
+
+
+def test_a_one_off_model_error_is_retried(groq):
+    groq["queue"] = [ErrorResponse(400), FakeResponse(200)]
+    assert llm.chat([], "k") == "hello" and groq["models"] == [llm.MODELS[0]] * 2
+
+
+def test_a_model_that_keeps_failing_falls_back_to_the_next(groq):
+    groq["queue"] = [ErrorResponse(500), ErrorResponse(503), FakeResponse(200)]
+    assert llm.chat([], "k") == "hello" and groq["models"] == [llm.MODELS[0], llm.MODELS[0], llm.MODELS[1]]
+
+
+def test_network_timeouts_fall_back_too(monkeypatch):
+    calls = []
+
+    def post(url, headers=None, json=None, timeout=None):
+        calls.append(json["model"])
+        if json["model"] == llm.MODELS[0]:
+            raise llm.requests.Timeout("slow")
+        return FakeResponse(200)
+
+    monkeypatch.setattr(llm.requests, "post", post)
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    assert llm.chat([], "k") == "hello" and calls[-1] == llm.MODELS[1]
+
+
+def test_when_every_model_fails_it_says_so_without_account_details(groq):
+    groq["queue"] = [ErrorResponse(400) for _ in range(4)]
+    with pytest.raises(llm.Unavailable) as e:
+        llm.chat([], "k")
+    assert "org_123" not in str(e.value) and "tool_use_failed" in e.value.code
+
+
+def test_the_model_is_told_it_has_no_tools(groq):
+    groq["queue"] = [FakeResponse(200)]
+    llm.chat([{"role": "system", "content": "You write SQL."}, {"role": "user", "content": "q"}], "k")
+    assert "no tools" in groq["bodies"][0]["messages"][0]["content"]

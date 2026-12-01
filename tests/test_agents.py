@@ -102,3 +102,15 @@ def test_reporter_is_told_the_data_caveats(monkeypatch):
     agents.report("Reviews per year?", [{"question": "q", "ok": True, "result": RESULT}], llm)
     system = llm.seen[0]["messages"][0]["content"]
     assert "2026 is a partial year." in system and "can answer with numbers" in system
+
+
+def test_planner_copes_with_a_single_string_instead_of_a_list(tiny_db):
+    plan = agents.plan("q", tiny_db, ScriptedLLM({"kind": "data", "tables": "orders", "steps": "Orders per state"}))
+    assert plan["tables"] == ["orders"] and plan["steps"] == ["Orders per state"]
+
+
+def test_reporter_copes_with_follow_ups_given_as_one_string():
+    steps = [{"question": "q", "ok": True, "sql": "s", "attempts": [],
+              "result": {"columns": ["a", "n"], "rows": [["x", 1], ["y", 2]], "row_count": 2, "truncated": False}}]
+    r = agents.report("q", steps, ScriptedLLM({"answer": "ok", "follow_ups": "What about 2025?"}))
+    assert r["follow_ups"] == ["What about 2025?"]

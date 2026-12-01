@@ -195,3 +195,25 @@ def test_status_waits_for_a_sleeping_server_then_turns_online(browser, site):
     page.goto(f"{site}/index.html?api={site}")
     page.wait_for_function("document.getElementById('status').textContent.includes('online')", timeout=5000)
     page.close()
+
+
+# ---------- written after the live site showed a one-off "didn't answer", and asked for photos behind the glass ----------
+def test_a_failed_answer_is_retried_once_quietly(browser, site):
+    api = FakeAPI((502, "The AI service didn't answer. Please try again in a moment."), ANSWER)
+    page = open_page(browser, site, api)
+    page.click("#examples button >> nth=0")
+    page.wait_for_selector("#answer .text", timeout=8000)
+    assert len(api.asks) == 2 and "Vadhana" in page.text_content("#answer .text")
+    page.close()
+
+
+def test_backgrounds_are_real_photos_behind_glass_not_colour_glows(browser, site):
+    page = open_page(browser, site, FakeAPI())
+    assert page.locator(".orb").count() == 0
+    srcs = page.eval_on_selector_all(".backdrop img", "els => els.map(e => e.getAttribute('src'))")
+    assert len(srcs) >= 3 and all(s.startswith("https://images.unsplash.com/") for s in srcs)
+    for section in ("ask", "how", "data"):
+        page.locator(f"#{section} h2").scroll_into_view_if_needed()
+        page.wait_for_function(f"document.querySelector('.backdrop img.on')?.dataset.for === '{section}'", timeout=3000)
+    assert "blur" in page.evaluate("getComputedStyle(document.querySelector('.console')).backdropFilter")
+    page.close()

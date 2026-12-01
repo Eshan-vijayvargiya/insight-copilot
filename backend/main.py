@@ -5,6 +5,7 @@ GET  /api/schema    tables, columns, row counts and what each table holds
 GET  /api/examples  example questions for the page
 POST /api/ask       Planner -> SQL Analyst -> Reporter, with the SQL, rows, chart and follow-ups
 """
+import logging
 import os
 import re
 import time
@@ -22,6 +23,7 @@ import llm
 import runner
 
 API_KEY = os.environ.get("GROQ_API_KEY", "")
+log = logging.getLogger("copilot")
 DB = Path(os.environ.get("DATA_DB") or Path(__file__).resolve().parents[1] / "data" / "bangkok.db")
 PER_MINUTE = 6                     # questions per visitor per minute (each one is ~3 AI calls)
 CACHE: "OrderedDict[str, dict]" = OrderedDict()
@@ -90,6 +92,7 @@ def ask(body: AskIn, request: Request):
     except llm.Busy as e:
         raise HTTPException(503, str(e))
     except Exception:
+        log.exception("ask failed")                       # shows up in the Render logs; the user gets a short message
         raise HTTPException(502, "The AI service didn't answer. Please try again in a moment.")
     if key and all(s.get("ok") for s in out["steps"]):
         CACHE[key] = {"at": now, "out": out}

@@ -41,6 +41,11 @@ Use only numbers that appear in the results. Don't guess causes the data can't s
 {notes}"""
 
 
+def as_list(v):
+    """Models sometimes give one string where a list was asked for."""
+    return v if isinstance(v, list) else [v] if isinstance(v, str) and v.strip() else []
+
+
 def plain(text):
     text = re.sub(r"(\*\*|__)(.+?)\1", r"\2", str(text or ""))
     text = re.sub(r"(?m)^\s*[*-]\s+", "• ", text)
@@ -60,8 +65,8 @@ def plan(question, db_path, llm, history=None):
     messages.append({"role": "user", "content": question})
     p = parse_json(llm(messages)) or {}
     kind = p.get("kind") if p.get("kind") in ("data", "chat", "off_topic") else "data"
-    tables = [t for t in p.get("tables") or [] if t in known] or known
-    steps = [str(s).strip() for s in p.get("steps") or [] if str(s).strip()][:MAX_STEPS] or [question]
+    tables = [t for t in as_list(p.get("tables")) if t in known] or known
+    steps = [str(s).strip() for s in as_list(p.get("steps")) if str(s).strip()][:MAX_STEPS] or [question]
     if kind != "data":
         return {"kind": kind, "tables": [], "steps": [], "reply": plain(p.get("reply")) or
                 "I can answer questions about this dataset. Try one of the examples."}
@@ -147,7 +152,7 @@ def report(question, steps, llm):
     chart = None if isinstance(chart_spec, dict) and chart_spec.get("type") == "none" else \
         (_valid_chart(chart_spec, steps) or auto_chart(steps))
     return {"answer": plain(p.get("answer")) or "Here are the results.", "chart": chart,
-            "follow_ups": [plain(f) for f in p.get("follow_ups") or [] if str(f).strip()][:3]}
+            "follow_ups": [plain(f) for f in as_list(p.get("follow_ups")) if str(f).strip()][:3]}
 
 
 def ask(question, db_path, llm, history=None):

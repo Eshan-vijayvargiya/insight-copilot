@@ -10,12 +10,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="https://images.unsplash.com/photo-1582535200497-8d831d74d18b?auto=format&fit=crop&w=2000&q=70">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 <script src="config.js?v=2"></script>
 </head>
 <body>
 <a class="skip" href="#ask">Skip to the copilot</a>
-<div class="backdrop" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
+<div class="backdrop" aria-hidden="true">
+  <img class="on" data-for="ask" src="https://images.unsplash.com/photo-1543676774-064b3f7c5ad7?auto=format&fit=crop&w=2000&q=70" alt="">
+  <img data-for="how" src="https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=2000&q=70" alt="" loading="lazy">
+  <img data-for="data" src="https://images.unsplash.com/photo-1613672803979-a6edfc5a179b?auto=format&fit=crop&w=2000&q=70" alt="" loading="lazy">
+</div>
 <header class="topbar">
   <a class="mark" href="./"><span class="mark-dot" aria-hidden="true"></span>Insight Copilot</a>
   <nav><a href="#ask">Ask</a><a href="#how">How it works</a><a href="#data">The data</a></nav>
@@ -108,9 +112,6 @@
 
 <!-- 4. The data -->
 <section id="data" class="data" aria-labelledby="data-title">
-  <div class="band layer-band" aria-hidden="true">
-    <img data-band="0.25" src="https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=2000&q=70" alt="" loading="lazy">
-  </div>
   <div class="data-inner">
     <h2 id="data-title">What's in the data</h2>
     <p class="lede">Inside Airbnb's public snapshot of Bangkok, 22 September 2026, cleaned into six tables. Prices are nightly, in Thai baht.</p>
@@ -124,6 +125,6 @@
   <p>Built with FastAPI, SQLite, Groq (gpt-oss-20b) and plain JavaScript.</p>
 </footer>
 
-<script type="module" src="app.js?v=2"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>

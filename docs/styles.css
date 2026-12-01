@@ -155,9 +155,6 @@ td.n { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* 4. the data: a photo band behind, moving slower than the page */
 .data { position: relative; overflow: hidden; padding: 120px var(--edge) 110px; }
-.band { position: absolute; inset: -15% 0; z-index: 0; }
-.band img { width: 100%; height: 100%; object-fit: cover; filter: saturate(1.1) brightness(.45); }
-.data::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, transparent, rgba(9, 10, 28, .6) 25%, rgba(9, 10, 28, .72) 75%, transparent); }
 .data-inner { position: relative; z-index: 2; }
 .tables { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); margin-top: 26px; }
 .table-card { padding: 20px; border-radius: 20px; background: linear-gradient(160deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, .03));
@@ -183,21 +180,18 @@ footer p { margin: 4px 0; max-width: 90ch; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .layer, .band img { transform: none !important; }
+  .layer { transform: none !important; }
 }
 
 /* ================= depth, glass and button effects ================= */
 html { background: var(--night); }
-/* one blurred Bangkok photo + slow colour orbs behind the whole page, so every glass panel has something to frost */
-.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
-  background: linear-gradient(180deg, rgba(9, 10, 28, .55), rgba(9, 10, 28, .85)),
-    url("https://images.unsplash.com/photo-1613672803979-a6edfc5a179b?auto=format&fit=crop&w=1600&q=55") center / cover; }
-.backdrop::after { content: ""; position: absolute; inset: 0; -webkit-backdrop-filter: blur(60px) saturate(140%); backdrop-filter: blur(60px) saturate(140%); }
-.orb { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(90px); opacity: .42; z-index: 1; animation: drift 26s ease-in-out infinite alternate; }
-.o1 { background: var(--gold); left: -14vmax; top: 30%; }
-.o2 { background: var(--lotus); right: -16vmax; top: 60%; animation-delay: -9s; }
-.o3 { background: #4b5bff; left: 30%; top: 110%; animation-delay: -17s; }
-@keyframes drift { to { transform: translate3d(14vmax, -40vh, 0) scale(1.2); } }
+/* real Bangkok photos behind the page; the one for the section in view fades in, and every panel is frosted glass over it */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--night); }
+.backdrop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.1);
+  transition: opacity 1.2s var(--ease), transform 8s var(--ease); }
+.backdrop img.on { opacity: 1; transform: scale(1); }
+.backdrop::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(9, 10, 28, .62), rgba(9, 10, 28, .34) 45%, rgba(9, 10, 28, .66)); }
 .hero, .data { background: transparent; }
 .ask, .how { position: relative; }
 
@@ -271,5 +265,10 @@ html { background: var(--night); }
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; }
-  .btn.primary, .orb, .f1, .f2, .f3 { animation: none; }
+  .btn.primary, .f1, .f2, .f3 { animation: none; }
 }
+
+/* frosted glass over the photos */
+.glass, .step, .table-card, .glass-foot { background: linear-gradient(155deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .05) 55%), rgba(12, 14, 36, .38); }
+.node, .sql-box, .table-box { background: rgba(10, 12, 30, .32); }
+.ask h2, .how h2, .data h2, .ask-head p, .data .lede { text-shadow: 0 2px 24px rgba(0, 0, 0, .7), 0 1px 3px rgba(0, 0, 0, .5); }
